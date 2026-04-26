@@ -1,0 +1,1407 @@
+<!doctype html>
+<html lang="fr" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aliou Diallo | Développeur Web, Mobile & Data Scientist</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&amp;family=Syne:wght@400;500;600;700&amp;display=swap"
+      rel="stylesheet"
+    />
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Iconify -->
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Tailwind Config -->
+
+    <style>
+      /* Base & Reset */
+      body {
+        background-color: #050505;
+        color: #ffffff;
+        overflow-x: hidden;
+      }
+
+      /* Noise Texture */
+      .noise-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 50;
+        opacity: 0.03;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+      }
+
+      /* Glassmorphism Utilities */
+      .glass-panel {
+        background: rgba(20, 20, 20, 0.6);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+        transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .glass-panel:hover {
+        background: rgba(30, 30, 30, 0.8);
+        border-color: rgba(255, 61, 0, 0.3);
+        transform: translateY(-5px);
+        box-shadow:
+          0 20px 40px rgba(0, 0, 0, 0.4),
+          0 0 30px rgba(255, 61, 0, 0.05);
+      }
+
+      /* Typography */
+      .text-gradient {
+        background: linear-gradient(135deg, #fff 0%, #a5b4fc 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .text-gradient-accent {
+        background: linear-gradient(135deg, #ff3d00 0%, #ffffff 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .text-gradient-warm {
+        background: linear-gradient(135deg, #ff9100 0%, #ff3d00 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      /* Custom Scrollbar */
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+
+      ::-webkit-scrollbar-track {
+        background: #050505;
+      }
+
+      ::-webkit-scrollbar-thumb {
+        background: #333;
+        border-radius: 3px;
+      }
+
+      ::-webkit-scrollbar-thumb:hover {
+        background: #ff3d00;
+      }
+
+      /* Animations */
+      @keyframes float {
+        0% {
+          transform: translateY(0px);
+        }
+
+        50% {
+          transform: translateY(-10px);
+        }
+
+        100% {
+          transform: translateY(0px);
+        }
+      }
+
+      .animate-float {
+        animation: float 6s ease-in-out infinite;
+      }
+
+      .reveal-on-scroll {
+        opacity: 0;
+        transform: translateY(30px);
+        transition: all 0.8s ease-out;
+      }
+
+      .reveal-on-scroll.active {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      @keyframes pulse-ring {
+        0% {
+          transform: scale(0.8);
+          opacity: 0.5;
+        }
+
+        100% {
+          transform: scale(1.3);
+          opacity: 0;
+        }
+      }
+
+      .pulsing-eye::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 61, 0, 0.5);
+        animation: pulse-ring 3s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+      }
+
+      /* Custom Selection */
+      ::selection {
+        background: rgba(255, 61, 0, 0.3);
+        color: white;
+      }
+    </style>
+    <!-- aura-ga4-start -->
+    <script
+      async=""
+      src="https://www.googletagmanager.com/gtag/js?id=G-2M6V79H761"
+    ></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
+      gtag("config", "G-2M6V79H761");
+    </script>
+    <!-- aura-ga4-end -->
+  </head>
+
+  <body class="antialiased selection:bg-orange-500/30">
+    <!-- Noise Texture -->
+    <div class="noise-overlay"></div>
+
+    <!-- 3D Background Canvas -->
+    <canvas
+      id="webgl-canvas"
+      class="fixed top-0 left-0 w-full h-full -z-10 opacity-60"
+      width="1718"
+      height="1194"
+      style="width: 859px; height: 597px"
+    ></canvas>
+
+    <!-- Navigation -->
+    <nav
+      class="fixed z-40 transition-all duration-300 w-full pt-6 pr-6 pb-6 pl-6 top-0"
+      id="navbar"
+    >
+      <div
+        class="max-w-7xl mx-auto flex justify-between items-center glass-panel rounded-full px-6 py-3"
+      >
+        <a
+          href="#"
+          class="font-display font-bold text-lg tracking-widest text-white uppercase z-10 flex items-center gap-2 hover:text-accent-orange transition-colors"
+        >
+          Aliou Diallo
+        </a>
+
+        <div class="hidden md:flex items-center gap-8">
+          <a
+            href="#about"
+            class="nav-link hover:text-white transition-colors text-sm font-medium text-white/70"
+            >À Propos</a
+          >
+          <a
+            href="#experiences"
+            class="nav-link hover:text-white transition-colors text-sm font-medium text-white/70"
+            >Expériences</a
+          >
+          <a
+            href="#formations"
+            class="nav-link hover:text-white transition-colors text-sm font-medium text-white/70"
+            >Formations</a
+          >
+          <a
+            href="#competences"
+            class="nav-link hover:text-white transition-colors text-sm font-medium text-white/70"
+            >Compétences</a
+          >
+          <a
+            href="#contact"
+            class="nav-link text-sm font-medium text-white/70 hover:text-white transition-colors"
+            >Contact</a
+          >
+        </div>
+
+        <a
+          href="#exploits"
+          class="hidden md:flex items-center gap-2 bg-accent-orange hover:bg-white text-white hover:text-accent-orange text-xs font-semibold px-5 py-2.5 rounded-full transition-all border border-accent-orange/20 shadow-[0_0_20px_rgba(255,61,0,0.3)] group"
+        >
+          <span class="transition-colors">Visiter mes exploits</span>
+          <iconify-icon icon="solar:code-linear" width="16"></iconify-icon>
+        </a>
+
+        <!-- Mobile Menu Icon -->
+        <button
+          class="md:hidden text-white hover:text-accent-orange transition-colors"
+        >
+          <iconify-icon
+            icon="solar:hamburger-menu-linear"
+            width="24"
+          ></iconify-icon>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="">
+      <!-- Baniere Section -->
+      <section
+        class="relative min-h-screen flex items-center justify-center px-6 pt-20 overflow-hidden"
+      >
+        <!-- Glow Effect -->
+        <div
+          class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-accent-orange/10 rounded-full blur-[100px] pointer-events-none"
+        ></div>
+
+        <div
+          class="relative z-10 w-full max-w-7xl mx-auto flex flex-col-reverse md:flex-row items-center justify-between gap-12 px-6"
+        >
+          <!-- Texte à gauche -->
+          <div class="flex-1 text-center md:text-left">
+            <h1
+              class="font-display font-semibold text-5xl md:text-6xl lg:text-7xl leading-[0.95] tracking-tight mb-6"
+            >
+              <span
+                class="block bg-clip-text font-light italic text-transparent bg-gradient-to-r from-orange-500 via-white to-orange-200"
+                >Développeur Web, Mobile &amp; Data Scientist</span
+              >
+            </h1>
+
+            <p
+              class="font-sans text-lg md:text-xl text-white/60 max-w-xl leading-relaxed mb-10 font-light"
+            >
+              Je conçois et déploie des applications Web et Mobile complètes, de
+              l’interface utilisateur aux services back-end et bases de
+              données.<br />
+              Je développe des solutions IA, Computer Vision et Data Science
+              pour automatiser, analyser et décider.
+            </p>
+
+            <div
+              class="flex flex-col sm:flex-row gap-4 gap-x-2 gap-y-2 items-center md:items-start justify-center md:justify-start"
+            >
+              <a href="#contact" class="w-full sm:w-auto">
+                <button
+                  class="group overflow-hidden transition-all hover:scale-105 text-sm font-semibold text-black bg-white rounded-full pt-4 pr-8 pb-4 pl-8 relative shadow-[0_0_30px_rgba(255,255,255,0.2)] gap-x-2 gap-y-2 w-full sm:w-auto"
+                >
+                  <span class="flex items-center gap-2 relative justify-center"
+                    >Me Contacter</span
+                  >
+                </button>
+              </a>
+
+              <a
+                href="cv.pdf"
+                download="Aliou_Diallo_CV.pdf"
+                class="w-full sm:w-auto"
+              >
+                <button
+                  class="hover:bg-white/10 hover:border-accent-orange/50 transition-all flex gap-2 group text-sm font-medium text-white bg-white/5 border-white/10 border rounded-full pt-4 pr-8 pb-4 pl-8 backdrop-blur-md gap-x-2 gap-y-2 items-center justify-center w-full sm:w-auto"
+                >
+                  Télécharger CV
+                  <iconify-icon
+                    icon="solar:download-linear"
+                    width="18"
+                    class="group-hover:text-accent-orange transition-colors"
+                  ></iconify-icon>
+                </button>
+              </a>
+            </div>
+          </div>
+
+          <!-- Photo à droite -->
+          <div class="flex-shrink-0 text-center">
+            <div
+              class="relative w-48 h-48 md:w-64 md:h-64 lg:w-72 lg:h-72 group mx-auto"
+            >
+              <div
+                class="absolute inset-0 rounded-full bg-gradient-to-tr from-orange-500 via-white to-orange-200 p-[4px]"
+              >
+                <div
+                  class="w-full h-full rounded-full overflow-hidden bg-[#050505]"
+                >
+                  <img
+                    src="image.jpeg"
+                    alt="Aliou Diallo"
+                    class="w-full h-full object-cover object-center"
+                  />
+                </div>
+              </div>
+              <div
+                class="absolute inset-[-6px] rounded-full border border-orange-500/30 animate-ping opacity-20"
+              ></div>
+            </div>
+            <h2
+              class="mt-6 font-display font-bold text-3xl md:text-4xl text-white tracking-wide"
+            >
+              Aliou Diallo
+            </h2>
+          </div>
+        </div>
+
+        <!-- Scroll Indicator -->
+        <div
+          onclick="
+            document
+              .getElementById('about')
+              .scrollIntoView({ behavior: 'smooth' })
+          "
+          class="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 opacity-50 animate-bounce cursor-pointer hover:opacity-100 transition-opacity"
+        >
+          <span class="text-[10px] uppercase tracking-widest">Scroll</span>
+          <iconify-icon
+            icon="solar:mouse-minimalistic-linear"
+            width="20"
+          ></iconify-icon>
+        </div>
+      </section>
+
+      <!-- À Propos Section -->
+      <section class="z-10 pt-32 pr-6 pb-32 pl-6 relative" id="about">
+        <div class="max-w-7xl mx-auto">
+          <div
+            class="flex flex-col md:flex-row justify-between items-end mb-16 gap-6 reveal-on-scroll"
+          >
+            <div class="">
+              <h2
+                class="md:text-5xl text-4xl font-medium tracking-tight font-display mb-4"
+              >
+                <span class="text-gradient-accent">À Propos</span>
+              </h2>
+              <p class="md:text-base text-sm text-white/50 max-w-md">
+                Découvrez mon parcours et mes ambitions professionnelles
+              </p>
+            </div>
+          </div>
+
+          <div class="glass-panel p-8 md:p-12 rounded-3xl reveal-on-scroll">
+            <p class="text-white/70 text-lg leading-relaxed mb-6">
+              Jeune <strong class="text-white">Data Scientist</strong> et
+              <strong class="text-white">Computer Vision Engineer</strong>
+              spécialisé en deep learning, optimisation GPU, modèles de vision,
+              et déploiement de pipelines IA. J'ai également une solide
+              expérience en développement
+              <strong class="text-white">Full Stack</strong> (Web & Mobile).
+            </p>
+            <p class="text-white/70 text-lg leading-relaxed mb-6">
+              Mon parcours allie rigueur mathématique (Licence Mathématiques &
+              Informatique) et expertise technique (Master Data Science &
+              Systèmes Distribués). J'ai mené des projets de R&D appliquée en
+              vision par ordinateur, construit des applications web complètes,
+              et développé des solutions e-commerce robustes.
+            </p>
+            <p class="text-white/70 text-lg leading-relaxed">
+              Ouvert à des opportunités en
+              <span class="text-accent-orange">IA appliquée</span>,
+              <span class="text-accent-orange">Machine Learning</span>,
+              <span class="text-accent-orange">Vision par ordinateur</span> et
+              <span class="text-accent-orange">développement Full Stack</span>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Experiences Section -->
+      <section class="z-10 pt-32 pr-6 pb-32 pl-6 relative" id="experiences">
+        <div class="max-w-7xl mx-auto">
+          <div
+            class="flex flex-col md:flex-row justify-between items-end mb-16 gap-6 reveal-on-scroll"
+          >
+            <div class="">
+              <h2
+                class="md:text-5xl text-4xl font-medium tracking-tight font-display mb-4"
+              >
+                <span class="text-gradient-accent">Expériences & Projets</span>
+              </h2>
+              <p class="md:text-base text-sm text-white/50 max-w-md">
+                Mes stages, projets académiques et professionnels en Data
+                Science, Computer Vision et Développement Web
+              </p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Stage LiSSI -->
+            <div
+              class="glass-panel p-8 rounded-3xl reveal-on-scroll"
+              style="transition-delay: 100ms"
+            >
+              <div class="flex items-center justify-between mb-4">
+                <div
+                  class="w-12 h-12 rounded-2xl bg-accent-orange/10 border border-accent-orange/20 flex items-center justify-center text-accent-orange pulsing-eye relative"
+                >
+                  <iconify-icon
+                    icon="solar:eye-scan-linear"
+                    width="24"
+                    stroke-width="1.5"
+                  ></iconify-icon>
+                </div>
+                <span class="text-xs text-white/40 font-medium"
+                  >Juin 2025 – Oct 2025</span
+                >
+              </div>
+              <h3 class="text-xl font-medium font-display mb-2">
+                Stage R&D – Vision par Ordinateur (LISSI)
+              </h3>
+              <p class="text-sm text-white/40 mb-4">
+                Laboratoire Images, Signaux et Systèmes Intelligents – Vitry,
+                France
+              </p>
+              <ul
+                class="leading-relaxed text-sm text-white/60 list-disc list-inside mb-4 space-y-1"
+              >
+                <li>
+                  Développement et optimisation d’un modèle de Vision par
+                  Ordinateur et d’un algorithme de décomposition fractale (FDA)
+                </li>
+                <li>
+                  Création, gestion et annotation d’un dataset dédié à la vision
+                  par ordinateur
+                </li>
+                <li>
+                  Comparaison du FDA avec des algorithmes existants, analyse des
+                  courbes de convergence et visualisation des résultats
+                </li>
+              </ul>
+              <p class="flex flex-wrap gap-2">
+                <span
+                  class="rounded-xl bg-accent-orange/10 border border-accent-orange/20 px-3 py-1 text-xs"
+                  >Python</span
+                >
+                <span
+                  class="rounded-xl bg-accent-orange/10 border border-accent-orange/20 px-3 py-1 text-xs"
+                  >Computer Vision</span
+                >
+                <span
+                  class="rounded-xl bg-accent-orange/10 border border-accent-orange/20 px-3 py-1 text-xs"
+                  >CUDA</span
+                >
+                <span
+                  class="rounded-xl bg-accent-orange/10 border border-accent-orange/20 px-3 py-1 text-xs"
+                  >Matplotlib</span
+                >
+                <span
+                  class="rounded-xl bg-accent-orange/10 border border-accent-orange/20 px-3 py-1 text-xs"
+                  >Roboflow</span
+                >
+              </p>
+            </div>
+
+            <!-- Projet YOLOv8 -->
+            <div
+              class="glass-panel p-8 rounded-3xl reveal-on-scroll"
+              style="transition-delay: 200ms"
+            >
+              <div class="flex items-center justify-between mb-4">
+                <div
+                  class="w-12 h-12 rounded-2xl bg-accent-orange/10 border border-accent-orange/20 flex items-center justify-center text-accent-orange pulsing-eye relative"
+                >
+                  <iconify-icon
+                    icon="solar:traffic-linear"
+                    width="24"
+                    stroke-width="1.5"
+                  ></iconify-icon>
+                </div>
+                <span class="text-xs text-white/40 font-medium"
+                  >Mars 2025 – Mai 2025</span
+                >
+              </div>
+              <h3 class="text-xl font-medium font-display mb-2">
+                Détection de panneaux routiers (YOLOv8)
+              </h3>
+              <p class="text-sm text-white/40 mb-4">
+                Projet IA – Computer Vision
+              </p>
+              <ul
+                class="leading-relaxed text-sm text-white/60 list-disc list-inside mb-4 space-y-1"
+              >
+                <li>Construction d’un dataset de 10 000 images annotées</li>
+                <li>Entraînement d’un modèle YOLOv8 atteignant mAP50 = 93%</li>
+                <li>Déploiement d’un pipeline d’inférence performant</li>
+              </ul>
+              <p class="flex flex-wrap gap-2">
+                <span
+                  class="rounded-xl bg-accent-orange/10 border border-accent-orange/20 px-3 py-1 text-xs"
+                  >Python</span
+                >
+                <span
+                  class="rounded-xl bg-accent-orange/10 border border-accent-orange/20 px-3 py-1 text-xs"
+                  >Roboflow</span
+                >
+                <span
+                  class="rounded-xl bg-accent-orange/10 border border-accent-orange/20 px-3 py-1 text-xs"
+                  >Computer Vision</span
+                >
+                <span
+                  class="rounded-xl bg-accent-orange/10 border border-accent-orange/20 px-3 py-1 text-xs"
+                  >Machine Learning</span
+                >
+              </p>
+            </div>
+
+            <!-- Site Consulting -->
+            <div
+              class="glass-panel p-8 rounded-3xl reveal-on-scroll"
+              style="transition-delay: 300ms"
+            >
+              <div class="flex items-center justify-between mb-4">
+                <div
+                  class="w-12 h-12 rounded-2xl bg-accent-orange/10 border border-accent-orange/20 flex items-center justify-center text-accent-orange pulsing-eye relative"
+                >
+                  <iconify-icon
+                    icon="solar:globe-linear"
+                    width="24"
+                    stroke-width="1.5"
+                  ></iconify-icon>
+                </div>
+                <span class="text-xs text-white/40 font-medium"
+                  >Oct 2025 – Nov 2025</span
+                >
+              </div>
+              <h3 class="text-xl font-medium font-display mb-2">
+                Site web de consulting (Full-Stack)
+              </h3>
+              <p class="text-sm text-white/40 mb-4">
+                Développement Web – Full Stack
+              </p>
+              <ul
+                class="leading-relaxed text-sm text-white/60 list-disc list-inside mb-4 space-y-1"
+              >
+                <li>
+                  Création des pages de services, workflows clients, formulaires
+                  dynamiques et interface responsive
+                </li>
+                <li>
+                  Développement du back-end Node.js/Express : API REST
+                  sécurisées, gestion des demandes, stockage MongoDB
+                </li>
+                <li>
+                  Implémentation d’un tableau de bord interne pour le suivi et
+                  l’analyse des métriques clients
+                </li>
+              </ul>
+              <p class="flex flex-wrap gap-2">
+                <span
+                  class="rounded-xl bg-accent-orange/10 border border-accent-orange/20 px-3 py-1 text-xs"
+                  >React</span
+                >
+                <span
+                  class="rounded-xl bg-accent-orange/10 border border-accent-orange/20 px-3 py-1 text-xs"
+                  >JavaScript</span
+                >
+                <span
+                  class="rounded-xl bg-accent-orange/10 border border-accent-orange/20 px-3 py-1 text-xs"
+                  >TailwindCSS</span
+                >
+                <span
+                  class="rounded-xl bg-accent-orange/10 border border-accent-orange/20 px-3 py-1 text-xs"
+                  >Node.js</span
+                >
+                <span
+                  class="rounded-xl bg-accent-orange/10 border border-accent-orange/20 px-3 py-1 text-xs"
+                  >Express</span
+                >
+                <span
+                  class="rounded-xl bg-accent-orange/10 border border-accent-orange/20 px-3 py-1 text-xs"
+                  >MongoDB</span
+                >
+              </p>
+            </div>
+
+            <!-- Mad_Market E-Commerce -->
+            <div
+              class="glass-panel p-8 rounded-3xl reveal-on-scroll"
+              style="transition-delay: 400ms"
+            >
+              <div class="flex items-center justify-between mb-4">
+                <div
+                  class="w-12 h-12 rounded-2xl bg-accent-orange/10 border border-accent-orange/20 flex items-center justify-center text-accent-orange pulsing-eye relative"
+                >
+                  <iconify-icon
+                    icon="solar:cart-linear"
+                    width="24"
+                    stroke-width="1.5"
+                  ></iconify-icon>
+                </div>
+                <span class="text-xs text-white/40 font-medium"
+                  >Projet personnel</span
+                >
+              </div>
+              <h3 class="text-xl font-medium font-display mb-2">
+                Mad_Market – Plateforme E-Commerce
+              </h3>
+              <p class="text-sm text-white/40 mb-4">
+                Développement Full Stack – Spring Boot & Angular
+              </p>
+              <ul
+                class="leading-relaxed text-sm text-white/60 list-disc list-inside mb-4 space-y-1"
+              >
+                <li>
+                  Conception et développement d’une plateforme e-commerce
+                  complète avec panier, commandes et paiement
+                </li>
+                <li>
+                  Back-end robuste en Spring Boot (Java) avec API REST
+                  sécurisées, gestion des utilisateurs et des produits
+                </li>
+                <li>
+                  Front-end moderne en Angular avec interface responsive,
+                  routing et consommation d’API
+                </li>
+                <li>
+                  Architecture modulaire, gestion des rôles (admin/client) et
+                  base de données relationnelle
+                </li>
+              </ul>
+              <p class="flex flex-wrap gap-2">
+                <span
+                  class="rounded-xl bg-accent-orange/10 border border-accent-orange/20 px-3 py-1 text-xs"
+                  >Spring Boot</span
+                >
+                <span
+                  class="rounded-xl bg-accent-orange/10 border border-accent-orange/20 px-3 py-1 text-xs"
+                  >Angular</span
+                >
+                <span
+                  class="rounded-xl bg-accent-orange/10 border border-accent-orange/20 px-3 py-1 text-xs"
+                  >Java</span
+                >
+                <span
+                  class="rounded-xl bg-accent-orange/10 border border-accent-orange/20 px-3 py-1 text-xs"
+                  >TypeScript</span
+                >
+                <span
+                  class="rounded-xl bg-accent-orange/10 border border-accent-orange/20 px-3 py-1 text-xs"
+                  >MySQL</span
+                >
+                <span
+                  class="rounded-xl bg-accent-orange/10 border border-accent-orange/20 px-3 py-1 text-xs"
+                  >REST API</span
+                >
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Formations Section -->
+      <section class="z-10 pt-32 pr-6 pb-32 pl-6 relative" id="formations">
+        <div class="max-w-7xl mx-auto">
+          <div
+            class="flex flex-col md:flex-row justify-between items-end mb-16 gap-6 reveal-on-scroll"
+          >
+            <div class="">
+              <h2
+                class="md:text-5xl text-4xl font-medium tracking-tight font-display mb-4"
+              >
+                <span class="text-gradient-accent">Formations</span>
+              </h2>
+              <p class="md:text-base text-sm text-white/50 max-w-md">
+                Mon parcours académique en Mathématiques, Informatique et Data
+                Science
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-16 relative">
+            <div class="flex flex-col gap-16 relative">
+              <!-- ligne verticale -->
+              <div
+                class="absolute left-1/2 top-0 -translate-x-1/2 w-[2px] h-full bg-white/20"
+              ></div>
+
+              <!-- Ligne 1 gauche -->
+              <div class="flex justify-start reveal-on-scroll">
+                <div class="glass-panel p-8 rounded-3xl w-[45%]">
+                  <h3 class="text-xl font-medium mb-2">
+                    Master – Data Science et Systèmes Distribués
+                  </h3>
+                  <p class="text-white/50 text-sm mb-3">
+                    Université Paris Est Créteil (UPEC) – Créteil, France
+                  </p>
+                  <p class="text-white/40 text-xs">Sept 2023 – Juin 2025</p>
+                  <p class="text-white/60 text-sm mt-3">
+                    Machine Learning, Deep Learning, Programmation distribuée
+                    (CUDA, OpenMP, MPI), Traitement et analyse de données, Web,
+                    Bases de données, Théorie des graphes
+                  </p>
+                </div>
+              </div>
+
+              <!-- Ligne 2 droite -->
+              <div class="flex justify-end reveal-on-scroll">
+                <div class="glass-panel p-8 rounded-3xl w-[45%]">
+                  <h3 class="text-xl font-medium mb-2">
+                    Licence 3 – Mathématiques et Applications
+                  </h3>
+                  <p class="text-white/50 text-sm mb-3">
+                    Université de Paris – Paris, France
+                  </p>
+                  <p class="text-white/40 text-xs">Sept 2022 – Juin 2023</p>
+                  <p class="text-white/60 text-sm mt-3">
+                    Probabilités, Statistiques, Méthodes numériques,
+                    Modélisation et traitement de données, Programmation
+                    scientifique
+                  </p>
+                </div>
+              </div>
+
+              <!-- Ligne 3 gauche -->
+              <div class="flex justify-start reveal-on-scroll">
+                <div class="glass-panel p-8 rounded-3xl w-[45%]">
+                  <h3 class="text-xl font-medium mb-2">
+                    Licence 2 – Mathématiques, Physique et Informatique
+                  </h3>
+                  <p class="text-white/50 text-sm mb-3">
+                    Université Cheikh Anta Diop de Dakar (UCAD) – Dakar, Sénégal
+                  </p>
+                  <p class="text-white/40 text-xs">Oct 2021 – Août 2022</p>
+                  <p class="text-white/60 text-sm mt-3">
+                    Analyse complexe, Algèbre, Statistiques, Modélisation et
+                    programmation
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Compétences Section -->
+      <section class="z-10 pt-32 pr-6 pb-32 pl-6 relative" id="competences">
+        <div class="max-w-7xl mx-auto">
+          <div
+            class="flex flex-col md:flex-row justify-between items-end mb-16 gap-6 reveal-on-scroll"
+          >
+            <div class="">
+              <h2
+                class="md:text-5xl text-4xl font-medium tracking-tight font-display mb-4"
+              >
+                <span class="text-gradient-accent">Compétences Techniques</span>
+              </h2>
+              <p class="md:text-base text-sm text-white/50 max-w-md">
+                Mes outils et technologies maîtrisés en développement et en data
+                science
+              </p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- Langages & Frameworks -->
+            <div
+              class="glass-panel p-8 rounded-3xl reveal-on-scroll"
+              style="transition-delay: 100ms"
+            >
+              <div
+                class="w-12 h-12 rounded-2xl bg-accent-orange/10 border border-accent-orange/20 flex items-center justify-center mb-6 text-accent-orange"
+              >
+                <iconify-icon
+                  icon="solar:programming-linear"
+                  width="24"
+                  stroke-width="1.5"
+                ></iconify-icon>
+              </div>
+              <h3 class="text-lg font-medium font-display mb-4">
+                Langages & Frameworks
+              </h3>
+              <div class="flex flex-wrap gap-2">
+                <span
+                  class="rounded-xl bg-white/5 border border-white/10 px-3 py-1 text-sm text-white/70"
+                  >Python</span
+                >
+                <span
+                  class="rounded-xl bg-white/5 border border-white/10 px-3 py-1 text-sm text-white/70"
+                  >C++</span
+                >
+                <span
+                  class="rounded-xl bg-white/5 border border-white/10 px-3 py-1 text-sm text-white/70"
+                  >JavaScript</span
+                >
+                <span
+                  class="rounded-xl bg-white/5 border border-white/10 px-3 py-1 text-sm text-white/70"
+                  >Node.js</span
+                >
+                <span
+                  class="rounded-xl bg-white/5 border border-white/10 px-3 py-1 text-sm text-white/70"
+                  >React</span
+                >
+                <span
+                  class="rounded-xl bg-white/5 border border-white/10 px-3 py-1 text-sm text-white/70"
+                  >Angular</span
+                >
+                <span
+                  class="rounded-xl bg-white/5 border border-white/10 px-3 py-1 text-sm text-white/70"
+                  >PHP</span
+                >
+                <span
+                  class="rounded-xl bg-white/5 border border-white/10 px-3 py-1 text-sm text-white/70"
+                  >Shell</span
+                >
+                <span
+                  class="rounded-xl bg-white/5 border border-white/10 px-3 py-1 text-sm text-white/70"
+                  >Java</span
+                >
+                <span
+                  class="rounded-xl bg-white/5 border border-white/10 px-3 py-1 text-sm text-white/70"
+                  >Spring Boot</span
+                >
+              </div>
+            </div>
+
+            <!-- Bases de données -->
+            <div
+              class="glass-panel p-8 rounded-3xl reveal-on-scroll"
+              style="transition-delay: 200ms"
+            >
+              <div
+                class="w-12 h-12 rounded-2xl bg-accent-orange/10 border border-accent-orange/20 flex items-center justify-center mb-6 text-accent-orange"
+              >
+                <iconify-icon
+                  icon="solar:database-linear"
+                  width="24"
+                  stroke-width="1.5"
+                ></iconify-icon>
+              </div>
+              <h3 class="text-lg font-medium font-display mb-4">
+                Bases de données
+              </h3>
+              <div class="flex flex-wrap gap-2">
+                <span
+                  class="rounded-xl bg-white/5 border border-white/10 px-3 py-1 text-sm text-white/70"
+                  >MySQL</span
+                >
+                <span
+                  class="rounded-xl bg-white/5 border border-white/10 px-3 py-1 text-sm text-white/70"
+                  >PostgreSQL</span
+                >
+                <span
+                  class="rounded-xl bg-white/5 border border-white/10 px-3 py-1 text-sm text-white/70"
+                  >SQLite</span
+                >
+                <span
+                  class="rounded-xl bg-white/5 border border-white/10 px-3 py-1 text-sm text-white/70"
+                  >Oracle</span
+                >
+                <span
+                  class="rounded-xl bg-white/5 border border-white/10 px-3 py-1 text-sm text-white/70"
+                  >MongoDB</span
+                >
+                <span
+                  class="rounded-xl bg-white/5 border border-white/10 px-3 py-1 text-sm text-white/70"
+                  >Firebase</span
+                >
+              </div>
+            </div>
+
+            <!-- Data Science / IA -->
+            <div
+              class="glass-panel p-8 rounded-3xl reveal-on-scroll"
+              style="transition-delay: 300ms"
+            >
+              <div
+                class="w-12 h-12 rounded-2xl bg-accent-orange/10 border border-accent-orange/20 flex items-center justify-center mb-6 text-accent-orange"
+              >
+                <iconify-icon
+                  icon="solar:cpu-linear"
+                  width="24"
+                  stroke-width="1.5"
+                ></iconify-icon>
+              </div>
+              <h3 class="text-lg font-medium font-display mb-4">
+                Data Science / IA
+              </h3>
+              <div class="flex flex-wrap gap-2">
+                <span
+                  class="rounded-xl bg-white/5 border border-white/10 px-3 py-1 text-sm text-white/70"
+                  >TensorFlow</span
+                >
+                <span
+                  class="rounded-xl bg-white/5 border border-white/10 px-3 py-1 text-sm text-white/70"
+                  >PyTorch</span
+                >
+                <span
+                  class="rounded-xl bg-white/5 border border-white/10 px-3 py-1 text-sm text-white/70"
+                  >Scikit-learn</span
+                >
+                <span
+                  class="rounded-xl bg-white/5 border border-white/10 px-3 py-1 text-sm text-white/70"
+                  >Hugging Face</span
+                >
+                <span
+                  class="rounded-xl bg-white/5 border border-white/10 px-3 py-1 text-sm text-white/70"
+                  >OpenCV</span
+                >
+                <span
+                  class="rounded-xl bg-white/5 border border-white/10 px-3 py-1 text-sm text-white/70"
+                  >Pandas</span
+                >
+                <span
+                  class="rounded-xl bg-white/5 border border-white/10 px-3 py-1 text-sm text-white/70"
+                  >NumPy</span
+                >
+                <span
+                  class="rounded-xl bg-white/5 border border-white/10 px-3 py-1 text-sm text-white/70"
+                  >Matplotlib</span
+                >
+              </div>
+            </div>
+
+            <!-- Outils -->
+            <div
+              class="glass-panel p-8 rounded-3xl reveal-on-scroll"
+              style="transition-delay: 400ms"
+            >
+              <div
+                class="w-12 h-12 rounded-2xl bg-accent-orange/10 border border-accent-orange/20 flex items-center justify-center mb-6 text-accent-orange"
+              >
+                <iconify-icon
+                  icon="solar:settings-linear"
+                  width="24"
+                  stroke-width="1.5"
+                ></iconify-icon>
+              </div>
+              <h3 class="text-lg font-medium font-display mb-4">
+                Outils & DevOps
+              </h3>
+              <div class="flex flex-wrap gap-2">
+                <span
+                  class="rounded-xl bg-white/5 border border-white/10 px-3 py-1 text-sm text-white/70"
+                  >Git</span
+                >
+                <span
+                  class="rounded-xl bg-white/5 border border-white/10 px-3 py-1 text-sm text-white/70"
+                  >Docker</span
+                >
+                <span
+                  class="rounded-xl bg-white/5 border border-white/10 px-3 py-1 text-sm text-white/70"
+                  >Linux</span
+                >
+                <span
+                  class="rounded-xl bg-white/5 border border-white/10 px-3 py-1 text-sm text-white/70"
+                  >VS Code</span
+                >
+                <span
+                  class="rounded-xl bg-white/5 border border-white/10 px-3 py-1 text-sm text-white/70"
+                  >Jupyter</span
+                >
+                <span
+                  class="rounded-xl bg-white/5 border border-white/10 px-3 py-1 text-sm text-white/70"
+                  >Roboflow</span
+                >
+                <span
+                  class="rounded-xl bg-white/5 border border-white/10 px-3 py-1 text-sm text-white/70"
+                  >CUDA</span
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Certifications & Langues -->
+      <section class="z-10 pt-32 pr-6 pb-32 pl-6 relative">
+        <div class="max-w-7xl mx-auto">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Certifications -->
+            <div
+              class="glass-panel p-8 rounded-3xl reveal-on-scroll"
+              id="certifications"
+            >
+              <div
+                class="w-12 h-12 rounded-2xl bg-accent-orange/10 border border-accent-orange/20 flex items-center justify-center mb-6 text-accent-orange"
+              >
+                <iconify-icon
+                  icon="solar:diploma-linear"
+                  width="24"
+                  stroke-width="1.5"
+                ></iconify-icon>
+              </div>
+              <h3 class="text-xl font-medium font-display mb-4">
+                Certifications
+              </h3>
+              <ul class="space-y-3">
+                <li class="flex items-center gap-3 text-white/70">
+                  <iconify-icon
+                    icon="solar:check-circle-linear"
+                    width="18"
+                    class="text-accent-orange"
+                  ></iconify-icon>
+                  <span
+                    >Data Science de A à Z –
+                    <span class="text-white/40">UDEMY</span></span
+                  >
+                </li>
+                <li class="flex items-center gap-3 text-white/70">
+                  <iconify-icon
+                    icon="solar:check-circle-linear"
+                    width="18"
+                    class="text-accent-orange"
+                  ></iconify-icon>
+                  <span
+                    >Développement Web –
+                    <span class="text-white/40">UDEMY</span></span
+                  >
+                </li>
+              </ul>
+            </div>
+
+            <!-- Langues -->
+            <div
+              class="glass-panel p-8 rounded-3xl reveal-on-scroll"
+              id="langues"
+            >
+              <div
+                class="w-12 h-12 rounded-2xl bg-accent-orange/10 border border-accent-orange/20 flex items-center justify-center mb-6 text-accent-orange"
+              >
+                <iconify-icon
+                  icon="solar:globe-linear"
+                  width="24"
+                  stroke-width="1.5"
+                ></iconify-icon>
+              </div>
+              <h3 class="text-xl font-medium font-display mb-4">Langues</h3>
+              <div class="space-y-4">
+                <div>
+                  <div class="flex justify-between mb-1">
+                    <span class="text-white/70">Français</span>
+                    <span class="text-white/40 text-sm">Natif</span>
+                  </div>
+                  <div class="w-full bg-white/10 rounded-full h-2">
+                    <div
+                      class="bg-accent-orange h-2 rounded-full"
+                      style="width: 100%"
+                    ></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex justify-between mb-1">
+                    <span class="text-white/70">Anglais</span>
+                    <span class="text-white/40 text-sm">B2</span>
+                  </div>
+                  <div class="w-full bg-white/10 rounded-full h-2">
+                    <div
+                      class="bg-accent-orange h-2 rounded-full"
+                      style="width: 75%"
+                    ></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex justify-between mb-1">
+                    <span class="text-white/70">Arabe</span>
+                    <span class="text-white/40 text-sm">C1</span>
+                  </div>
+                  <div class="w-full bg-white/10 rounded-full h-2">
+                    <div
+                      class="bg-accent-orange h-2 rounded-full"
+                      style="width: 85%"
+                    ></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Formulaire pour me contacter -->
+      <section id="contact" class="py-40 px-6 relative z-10 overflow-hidden">
+        <div class="text-center max-w-4xl mx-auto relative">
+          <!-- Decorative Ring -->
+          <div
+            class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] border border-accent-orange/10 rounded-full pointer-events-none animate-pulse"
+          ></div>
+
+          <!-- Titre -->
+          <h2
+            class="font-display font-semibold text-5xl md:text-7xl tracking-tight mb-12 reveal-on-scroll"
+          >
+            Contactez-moi<br />
+            <span
+              class="text-transparent bg-clip-text bg-gradient-to-r from-accent-orange to-white"
+            >
+              Let's talk
+            </span>
+          </h2>
+
+          <!-- Formulaire -->
+          <div
+            class="glass-panel max-w-md mx-auto rounded-3xl p-8 mb-12 -mt-20 reveal-on-scroll border-accent-orange/20"
+          >
+            <form
+              action="https://formspree.io/f/mwvrankv"
+              method="post"
+              class="flex flex-col gap-4"
+            >
+              <!-- Nom -->
+              <input
+                type="text"
+                name="nom"
+                placeholder="Nom"
+                class="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-accent-orange transition-all"
+              />
+
+              <!-- Email -->
+              <input
+                type="email"
+                name="email"
+                placeholder="Email"
+                class="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-accent-orange transition-all"
+              />
+
+              <!-- Sujet -->
+              <input
+                type="text"
+                name="sujet"
+                placeholder="Sujet"
+                class="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-accent-orange transition-all"
+              />
+
+              <!-- Message -->
+              <textarea
+                rows="4"
+                name="message"
+                placeholder="Votre message..."
+                class="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-accent-orange transition-all resize-none"
+              ></textarea>
+
+              <!-- Bouton -->
+              <button
+                type="submit"
+                class="mt-4 w-full group inline-flex justify-center items-center gap-2 px-8 py-4 bg-accent-orange hover:bg-white hover:text-accent-orange text-white rounded-full font-semibold text-sm transition-all hover:scale-[1.02] shadow-[0_0_40px_rgba(255,61,0,0.3)]"
+              >
+                <span>Envoyer</span>
+                <iconify-icon
+                  icon="solar:paper-plane-linear"
+                  width="18"
+                ></iconify-icon>
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer
+      class="border-t border-white/5 py-12 px-6 relative z-10 bg-dark-900"
+    >
+      <div
+        id="exploits"
+        class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-8"
+      >
+        <!-- Logo et copyright -->
+        <div class="flex items-center gap-2">
+          <span
+            class="font-display font-bold text-xl tracking-widest uppercase hover:text-accent-orange transition-colors cursor-pointer"
+            >Aliou Diallo</span
+          >
+          <span class="text-xs text-white/30 ml-2">© 2026</span>
+        </div>
+
+        <!-- Réseaux sociaux -->
+        <div class="flex gap-6 md:gap-8">
+          <!-- LinkedIn -->
+          <a
+            href="https://linkedin.com/in/aliou-diallo-1840a6173"
+            target="_blank"
+            class="text-white/40 hover:text-white transition-all hover:shadow-[0_0_15px_#0A66C2] rounded-full"
+          >
+            <iconify-icon icon="logos:linkedin-icon" width="20"></iconify-icon>
+          </a>
+          <!-- GitHub -->
+          <a
+            href="https://github.com/DevDiallo"
+            target="_blank"
+            class="text-white/40 hover:text-white transition-all hover:shadow-[0_0_15px_#ffffff] rounded-full"
+          >
+            <iconify-icon
+              icon="akar-icons:github-fill"
+              width="20"
+            ></iconify-icon>
+          </a>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script>
+      // --- Smooth Scroll Interaction ---
+      document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+        anchor.addEventListener("click", function (e) {
+          e.preventDefault();
+          document.querySelector(this.getAttribute("href")).scrollIntoView({
+            behavior: "smooth",
+          });
+        });
+      });
+
+      // --- Three.js Setup ---
+      const initThree = () => {
+        const canvas = document.querySelector("#webgl-canvas");
+        const scene = new THREE.Scene();
+
+        // Fog for depth (Darker for contrast)
+        scene.fog = new THREE.FogExp2(0x050505, 0.02);
+
+        const camera = new THREE.PerspectiveCamera(
+          75,
+          window.innerWidth / window.innerHeight,
+          0.1,
+          1000,
+        );
+        const renderer = new THREE.WebGLRenderer({
+          canvas: canvas,
+          alpha: true,
+          antialias: true,
+        });
+
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+        // Geometry: Sphere of Particles (The "Sun/Core")
+        const particlesGeometry = new THREE.BufferGeometry();
+        const particlesCount = 2000;
+        const posArray = new Float32Array(particlesCount * 3);
+
+        for (let i = 0; i < particlesCount * 3; i += 3) {
+          // Spherical distribution
+          const r = 12;
+          // Random point inside sphere
+          const theta = Math.random() * 2 * Math.PI;
+          const phi = Math.acos(2 * Math.random() - 1);
+          const distance = Math.pow(Math.random(), 1 / 3) * r; // Distribute evenly
+
+          posArray[i] = distance * Math.sin(phi) * Math.cos(theta);
+          posArray[i + 1] = distance * Math.sin(phi) * Math.sin(theta);
+          posArray[i + 2] = distance * Math.cos(phi);
+        }
+
+        particlesGeometry.setAttribute(
+          "position",
+          new THREE.BufferAttribute(posArray, 3),
+        );
+
+        // Material: Orange Points
+        const particlesMaterial = new THREE.PointsMaterial({
+          size: 0.05,
+          color: 0xff3d00, // Vibrant Orange
+          transparent: true,
+          opacity: 0.8,
+          sizeAttenuation: true,
+        });
+
+        const sphereMesh = new THREE.Points(
+          particlesGeometry,
+          particlesMaterial,
+        );
+        scene.add(sphereMesh);
+
+        // Add a second outer layer of faint white particles
+        const outerGeometry = new THREE.BufferGeometry();
+        const outerCount = 500;
+        const outerPos = new Float32Array(outerCount * 3);
+        for (let i = 0; i < outerCount * 3; i += 3) {
+          const r = 18; // Larger radius
+          const theta = Math.random() * 2 * Math.PI;
+          const phi = Math.acos(2 * Math.random() - 1);
+
+          outerPos[i] = r * Math.sin(phi) * Math.cos(theta);
+          outerPos[i + 1] = r * Math.sin(phi) * Math.sin(theta);
+          outerPos[i + 2] = r * Math.cos(phi);
+        }
+        outerGeometry.setAttribute(
+          "position",
+          new THREE.BufferAttribute(outerPos, 3),
+        );
+        const outerMaterial = new THREE.PointsMaterial({
+          size: 0.03,
+          color: 0xffffff,
+          transparent: true,
+          opacity: 0.3,
+        });
+        const outerMesh = new THREE.Points(outerGeometry, outerMaterial);
+        scene.add(outerMesh);
+
+        // Camera positioning
+        camera.position.z = 25;
+
+        // Mouse Interaction
+        let mouseX = 0;
+        let mouseY = 0;
+        let targetX = 0;
+        let targetY = 0;
+
+        const windowHalfX = window.innerWidth / 2;
+        const windowHalfY = window.innerHeight / 2;
+
+        document.addEventListener("mousemove", (event) => {
+          mouseX = event.clientX - windowHalfX;
+          mouseY = event.clientY - windowHalfY;
+        });
+
+        // Clock for smooth animation
+        const clock = new THREE.Clock();
+
+        const animate = () => {
+          const elapsedTime = clock.getElapsedTime();
+
+          targetX = mouseX * 0.0005;
+          targetY = mouseY * 0.0005;
+
+          // Rotate Sphere
+          sphereMesh.rotation.y = elapsedTime * 0.1;
+          outerMesh.rotation.y = elapsedTime * 0.05;
+          outerMesh.rotation.x = elapsedTime * 0.02;
+
+          // Mouse interaction tilt
+          scene.rotation.y += 0.05 * (targetX - scene.rotation.y);
+          scene.rotation.x += 0.05 * (targetY - scene.rotation.x);
+
+          renderer.render(scene, camera);
+          requestAnimationFrame(animate);
+        };
+
+        animate();
+
+        // Resize Handler
+        window.addEventListener("resize", () => {
+          camera.aspect = window.innerWidth / window.innerHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+      };
+
+      // --- Intersection Observer for Scroll Animations ---
+      const initScrollAnimations = () => {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("active");
+              }
+            });
+          },
+          {
+            threshold: 0.1,
+          },
+        );
+
+        document.querySelectorAll(".reveal-on-scroll").forEach((el) => {
+          observer.observe(el);
+        });
+      };
+
+      // Initialize
+      document.addEventListener("DOMContentLoaded", () => {
+        initThree();
+        initScrollAnimations();
+      });
+    </script>
+  </body>
+</html>
